@@ -142,18 +142,28 @@ registrationForm.addEventListener("submit", async event => {
 registrationRows.addEventListener("click", async event => {
   const button = event.target.closest("button[data-action]");
   if (!button || button.disabled) return;
-  const remarkByAction = {
-    approve: "名额确认",
-    reject: "不符合本期报名条件",
-    reset: "退回重新审批"
-  };
+
+  let remark = "";
+  if (button.dataset.action === "reject") {
+    remark = prompt("请输入驳回原因：");
+    if (!remark || !remark.trim()) {
+      formMessage.textContent = "驳回原因不能为空";
+      return;
+    }
+  } else {
+    const remarkByAction = {
+      approve: "名额确认",
+      reset: "退回重新审批"
+    };
+    remark = remarkByAction[button.dataset.action];
+  }
 
   try {
     const data = await requestJson(`/api/registrations/${button.dataset.id}/review`, {
       method: "POST",
       body: JSON.stringify({
         action: button.dataset.action,
-        remark: remarkByAction[button.dataset.action]
+        remark
       })
     });
     setState(data);

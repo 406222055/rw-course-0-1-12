@@ -203,6 +203,13 @@ function reviewRegistration(data, id, payload) {
     return { error: "只有待审批记录可以继续审批", statusCode: 409 };
   }
 
+  if (payload.action === "reject") {
+    const remark = String(payload.remark || "").trim();
+    if (!remark) {
+      return { error: "驳回原因不能为空", statusCode: 400 };
+    }
+  }
+
   if (payload.action === "approve") {
     const course = data.courses.find(item => item.id === registration.courseId);
     if (!course) return { error: "课程不存在", statusCode: 404 };
